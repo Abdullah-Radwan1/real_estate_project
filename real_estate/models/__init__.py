@@ -5,4 +5,4 @@ from . import property
 from . import tenant
 from . import lease
 from . import crm_lead
-from . import resPartners
+from . import contacts

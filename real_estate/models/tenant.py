@@ -15,3 +15,14 @@ class Tenant(models.Model):
     date_of_birth = fields.Date(string='Date of Birth')
     notes = fields.Text(string='Notes')
     active = fields.Boolean(string='Active', default=True)
+
+    def get_tenant_name(self):
+          
+             for record in self:
+                 if record.active:
+                   record.write({
+                      "notes":"is active"
+            
+                 })
+                 else: 
+                     record.write({"notes":record.name})
