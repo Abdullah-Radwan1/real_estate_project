@@ -1,8 +1,10 @@
 from odoo import models, fields, api
 
+
 class Lease(models.Model):
     _name = 'real_estate.lease'
     _description = 'Property Lease Agreement'
+    _inherit = ['mail.thread', 'mail.activity.mixin'] 
     
     name = fields.Char(string='Lease Reference', required=True, readonly=True, default='New')
     property_id = fields.Many2one(
@@ -17,6 +19,7 @@ class Lease(models.Model):
         string='Tenant',
         required=True,
         ondelete='cascade',
+        tracking=True,
         index=True
     )
     notes = fields.Text(string="Notes")
@@ -27,11 +30,12 @@ class Lease(models.Model):
         ('expired', 'Expired'),
         ('cancelled', 'Cancelled'),
     ], string='Status', default='draft', required=True)
-    start_date = fields.Date(string='Start Date', required=True)
+    start_date = fields.Date(
+      string="Start Date",readonly=True,tracking=True)
     end_date = fields.Date(string='End Date', required=True)
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
     deposit_paid = fields.Float(string='Deposit Paid')
-
+    today = fields.Date.today,
     def make_active(self):
         for record in self:
             record.state = 'active'
@@ -44,8 +48,44 @@ class Lease(models.Model):
     def get_tenant_name(self):
           for record in self:
             record.write({
-                           "notes":record.name   
+                           "notes":record.tenant_id.name   
                            
                        })
                 
-            
+    
+    @api.model
+    def create(self, vals):
+        """Generate lease reference and populate lease information."""
+
+        # Get the selected property
+        property_record = self.env['real_estate.property'].browse(
+            vals.get('property_id')
+        )
+
+        # Get the selected tenant
+        tenant_record = self.env['real_estate.tenant'].browse(
+            vals.get('tenant_id')
+        )
+
+        # Get property price and tenant name
+        price = property_record.price
+        tenant_name = tenant_record.name
+
+        # Set lease values
+        vals['monthly_rent'] = price
+        vals['name'] = (
+            self.env['ir.sequence'].next_by_code('real_estate.lease')
+            or 'New'
+        )
+        vals['start_date'] = fields.Date.today()
+        vals['deposit_paid'] = price * 0.1
+
+        # Populate Notes
+        vals['notes'] = (
+            f"Tenant: {tenant_name}\n"
+            f"Property: {property_record.name}\n"
+            f"Monthly Rent: {price}"
+        )
+
+        return super().create(vals)
+

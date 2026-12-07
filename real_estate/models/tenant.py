@@ -15,6 +15,13 @@ class Tenant(models.Model):
     date_of_birth = fields.Date(string='Date of Birth')
     notes = fields.Text(string='Notes')
     active = fields.Boolean(string='Active', default=True)
+    property_id = fields.Many2one('real_estate.property', string='Property')
+    property_type = fields.Selection([
+        ('apartment', 'Apartment'),
+        ('house', 'House'),
+        ('villa', 'Villa'),
+        ('commercial', 'Commercial'),
+    ], string='Property Type')
 
     def get_tenant_name(self):
           

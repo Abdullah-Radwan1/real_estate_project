@@ -46,3 +46,7 @@ class Property(models.Model):
             })
 
 
+    def copy(self,default=None):
+        default = dict(default or {})
+        default.update({'price':False})
+        return super().copy(default)

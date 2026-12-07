@@ -16,6 +16,15 @@
     <attribute name="string">Salesman</attribute>
     <attribute name="required">1</attribute>
 </xpath>   
+
+<xpath expr="//header" position="inside">
+<field name="is_tenant_created" invisible="1"/>
+    <button name="create_tenant"
+            string="Create Tenant"
+            type="object"
+            class="btn-primary"
+            invisible="is_tenant_created"/>
+</xpath>
         </field>
   
                  

@@ -25,7 +25,7 @@
             <form string="Lease Agreement">
             <header>
             <field name="state" widget="statusbar"/>
-                          <button name="get_tenant_name" string="Get Tenant Name" type="object"  class="oe_highlight"/>
+              <button name="get_tenant_name" string="Get Tenant Name" type="object"  class="oe_highlight"/>
 
               <button name="make_draft" string="Make Draft" type="object" invisible="state == 'draft'" class="oe_highlight"/>
               <button name="make_active" string="Make Active" type="object" invisible="state == 'active'" class="oe_highlight"/>
@@ -57,6 +57,11 @@
                         </page>
                     </notebook>
                 </sheet>
+                                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
         
