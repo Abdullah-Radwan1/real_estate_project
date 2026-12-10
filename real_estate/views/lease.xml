@@ -13,6 +13,8 @@
                 <field name="end_date"/>
                 <field name="monthly_rent"/>
                 <field name="deposit_paid"/>
+                                            <field name="created_by"/>
+
             </tree>
         </field>
     </record>
@@ -48,6 +50,8 @@
                             <field name="end_date"/>
                             <field name="monthly_rent"/>
                             <field name="deposit_paid"/>
+                            <field name="created_by"/>
+
                         </group>
                     </group>
                     <!-- Notes Section goes INSIDE <sheet> here -->

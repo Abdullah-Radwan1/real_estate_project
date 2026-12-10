@@ -15,17 +15,16 @@
     </record>
 
     <!-- Tenant Form View -->
+   <!-- Tenant Form View -->
     <record id="view_tenant_form" model="ir.ui.view">
         <field name="name">real.estate.tenant.form</field>
         <field name="model">real_estate.tenant</field>
         <field name="arch" type="xml">
             <form string="Tenant">
-                <sheet>
-                                 <header>
-                
+                <header>
                     <button name="get_tenant_name" string="Get Tenant Name" type="object" class="oe_highlight"/>
-
                 </header>
+                <sheet>
                     <group>
                         <group>
                             <field name="name"/>
@@ -37,13 +36,20 @@
                             <field name="phone"/>
                             <field name="mobile"/>
                             <field name="city"/>
+                                            <field name="property_type"/>
+
                             <field name="active"/>
-                        </group>
+<field name="age" invisible="not date_of_birth" readonly="1"/>                        </group>
                     </group>
                     <group>
                         <field name="notes"/>
                     </group>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>

@@ -22,6 +22,11 @@ class Lease(models.Model):
         tracking=True,
         index=True
     )
+    created_by = fields.Many2one(
+    'res.users',
+    string='Created By',
+    required=True
+)
     notes = fields.Text(string="Notes")
     state = fields.Selection([
         ('draft', 'Draft'),
@@ -57,6 +62,7 @@ class Lease(models.Model):
     def create(self, vals):
         """Generate lease reference and populate lease information."""
 
+
         # Get the selected property
         property_record = self.env['real_estate.property'].browse(
             vals.get('property_id')
@@ -78,7 +84,12 @@ class Lease(models.Model):
             or 'New'
         )
         vals['start_date'] = fields.Date.today()
-        vals['deposit_paid'] = price * 0.1
+        if self.env.user.has_group('real_estate.group_tenant_manager'):
+            vals['deposit_paid'] = price * 0.2
+        elif self.env.user.has_group('real_estate.group_tenant'): 
+            vals['deposit_paid'] = price * 0.1
+
+        # vals['deposit_paid'] = price * 0.1
 
         # Populate Notes
         vals['notes'] = (

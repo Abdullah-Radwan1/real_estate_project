@@ -78,7 +78,7 @@
             <kanban>
                 <field name="name"/>
                 <field name="property_type"/>
-                <field name="price"/>
+                <field name="price" />
                 <templates>
                     <t t-name="kanban-box">
                         <div class="oe_kanban_global_click">

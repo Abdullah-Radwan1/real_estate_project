@@ -1,4 +1,5 @@
 from odoo import models, fields, api
+from odoo.exceptions import UserError,AccessError
 
 class Property(models.Model):
     _name = 'real_estate.property'
@@ -48,5 +49,10 @@ class Property(models.Model):
 
     def copy(self,default=None):
         default = dict(default or {})
-        default.update({'price':False})
-        return super().copy(default)
+        for record in self:
+            if (
+                record.property_type == 'villa'
+            ):
+                raise UserError('You cannot duplicate a record for a Villa.')
+        return super().copy(default)       
+
