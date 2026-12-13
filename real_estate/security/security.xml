@@ -68,13 +68,6 @@
     <field name="groups"
            eval="[(4, ref('real_estate.group_lease_manager'))]"/>
 </record>
-<!-- testing -->
-    <record id="lease_manager_rule" model="ir.rule">
-        <field name="name">Lease Manager: All Leases</field>
-        <field name="model_id" ref="model_real_estate_lease"/>
-        <field name="domain_force">[]</field>
-        <field name="groups" eval="[(4, ref('group_lease_manager'))]"/>
-    </record>
 
 
     <!-- ===================================== -->

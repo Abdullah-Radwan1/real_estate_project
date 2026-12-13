@@ -23,6 +23,7 @@
     <record id="view_lease_form" model="ir.ui.view">
         <field name="name">real.estate.lease.form</field>
         <field name="model">real_estate.lease</field>
+        
         <field name="arch" type="xml">
             <form string="Lease Agreement">
             <header>
@@ -51,6 +52,8 @@
                             <field name="monthly_rent"/>
                             <field name="deposit_paid"/>
                             <field name="created_by"/>
+                             <field name="duration_months"/> <!-- Placed here -->
+                             <field name="is_active"></field>
 
                         </group>
                     </group>
@@ -107,6 +110,7 @@
                 <field name="start_date"/>
                 <field name="end_date"/>
                 <field name="monthly_rent"/>
+
                 <templates>
                     <t t-name="kanban-box">
                         <div class="oe_kanban_global_click">

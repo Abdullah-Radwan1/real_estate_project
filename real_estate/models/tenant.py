@@ -24,7 +24,7 @@ class Tenant(models.Model):
     notes = fields.Text(string='Notes')
     active = fields.Boolean(string='Active', default=True)
     property_id = fields.Many2one('real_estate.property', string='Property')
-
+    lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases')    
     property_type = fields.Selection(
         [
             ('apartment', 'Apartment'),
@@ -35,6 +35,7 @@ class Tenant(models.Model):
         string='Property Type',
         default='villa',
     )
+    paid_amount= fields.Float(string='Total Paid Amount',compute='_compute_paid_amount')
 
     def _calculate_age(self, date_of_birth):
         dob = fields.Date.to_date(date_of_birth)
@@ -55,8 +56,6 @@ class Tenant(models.Model):
             else:
                 record.notes = record.name
 
-
-
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -65,6 +64,8 @@ class Tenant(models.Model):
             elif 'age' not in vals:
                 vals['age'] = 0
         return super().create(vals_list)
+
+
 
     def write(self, vals):
         if 'date_of_birth' in vals:
@@ -83,3 +84,20 @@ class Tenant(models.Model):
                 raise UserError("You can't copy a villa.")
         default['notes'] = self.property_type
         return super().copy(default)
+
+
+    @api.depends( 
+    'lease_ids.monthly_rent',
+    'lease_ids.deposit_paid',
+    'lease_ids.state',)
+    def _compute_paid_amount(self):
+       for record in self:
+        active_leases =record.lease_ids.filtered(
+            lambda lease: lease.state == "active" )
+        record.paid_amount=  sum( lease.monthly_rent + lease.deposit_paid
+            for lease in active_leases)
+
+    @api.onchange('property_type')
+    def _onchange_property_type(self):
+       for record in self:
+        record.notes = record.property_type
