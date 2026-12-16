@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_my_payments" name="My Lease Payments">
+        <t t-call="portal.portal_layout">
+            <div class="container mt16">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a href="/my/home">My Account</a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            My Payments
+                        </li>
+                    </ol>
+                </nav>
+
+                <h1>My Payments</h1>
+
+                <t t-if="not tenant">
+                    <div class="alert alert-warning" role="alert">
+                        No tenant account is linked to your user.
+                    </div>
+                </t>
+                <t t-elif="not payments">
+                    <div class="alert alert-info" role="alert">
+                        No payments were found.
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Lease</th>
+                                    <th>Amount</th>
+                                    <th>Due Date</th>
+                                    <th>Payment Date</th>
+                                    <th>Payment Method</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="payments" t-as="payment">
+                                    <tr>
+                                        <td><t t-esc="payment.lease_id.name"/></td>
+                                        <td><t t-esc="payment.amount"/></td>
+                                        <td><span t-field="payment.due_date"/></td>
+                                        <td>
+                                            <span t-if="payment.payment_date" t-field="payment.payment_date"/>
+                                            <span t-else="">—</span>
+                                        </td>
+                                        <td>
+                                            <t t-esc="payment.payment_method_id.name or '-'"/>
+                                        </td>
+                                        <td>
+                                            <span t-if="payment.payment_date">Paid</span>
+                                            <span t-else="">Due</span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div t-if="pager" class="o_portal_pager d-flex justify-content-center my-3">
+                        <t t-call="portal.pager"/>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_my_payments_menu" name="Portal My Home: My Payments" inherit_id="portal.portal_my_home" priority="31">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_service_category_enable" t-value="True"/>
+        </xpath>
+        <div id="portal_service_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'fa fa-credit-card'"/>
+                <t t-set="title">My Payments</t>
+                <t t-set="text">View your payment dates and payment history.</t>
+                <t t-set="url" t-value="'/my/payments'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </div>
+    </template>
+</odoo>

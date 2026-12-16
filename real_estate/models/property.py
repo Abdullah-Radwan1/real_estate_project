@@ -7,17 +7,37 @@ class Property(models.Model):
     occupied = fields.Boolean(string='Occupied', default=False, index=True)
     name = fields.Char(string='Property Name', required=True, index=True)
     description = fields.Text(string='Description')
+    image_1920 = fields.Image(string='Property Image', max_width=1920, max_height=1920)
+    
     price = fields.Float(string='Monthly Rent', required=True)    
     bedrooms = fields.Integer(string='Bedrooms', required=True)
+    bathrooms = fields.Integer(string='Bathrooms', default=1)
     available = fields.Boolean(string='Available', default=True, index=True) 
     square_feet = fields.Float(string='Square Feet')
     agent_id = fields.Many2one('res.users', string='Agent')
+    lease_ids = fields.One2many('real_estate.lease', 'property_id', string='Leases',readonly=True)  
+    tenant_ids = fields.One2many(
+    'real_estate.tenant',
+    'property_id',
+    string='Tenants'
+)  
     property_type = fields.Selection([
         ('apartment', 'Apartment'),
         ('house', 'House'),
         ('villa', 'Villa'),
         ('commercial', 'Commercial'),
     ], string='Property Type', required=True)
+
+    def is_available_for_period(self, start_date, end_date):
+        self.ensure_one()
+        overlapping_leases = self.lease_ids.filtered(
+            lambda lease: lease.state == 'active'
+            and lease.start_date
+            and lease.end_date
+            and lease.start_date <= end_date
+            and lease.end_date >= start_date
+        )
+        return self.available and not overlapping_leases
 
     def mark_as_available(self):
         """Mark property as available"""
@@ -56,3 +76,24 @@ class Property(models.Model):
                 raise UserError('You cannot duplicate a record for a Villa.')
         return super().copy(default)       
 
+    leases_count = fields.Integer(
+        string='Tenants',
+        compute='_compute_leases_count'
+    )
+    @api.depends('lease_ids')
+    def _compute_leases_count(self):
+        for record in self:
+            record.leases_count = len(record.lease_ids)
+    def action_view_tenants(self):
+     self.ensure_one()
+
+     return {
+        'type': 'ir.actions.act_window',
+        'name': 'Leases',
+        'res_model': 'real_estate.lease',
+        'view_mode': 'list,form',
+        'domain': [('property_id', '=', self.id)],
+        'context': {
+            'default_property_id': self.id
+        }
+    }

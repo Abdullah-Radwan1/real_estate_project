@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="tenant_listing_page" name="Tenant Listings">
+        <t t-call="website.layout">
+            <t t-set="head_title">Tenants</t>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+                    <h1 class="text-center mb-4">Tenants</h1>
+
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <form method="get" action="/Tenant" class="row g-3">
+                                <div class="col-md-4">
+                                    <label for="tenant_name" class="form-label">Name</label>
+                                    <input
+                                        id="tenant_name"
+                                        type="text"
+                                        name="name"
+                                        class="form-control"
+                                        t-att-value="search_filters.get('name', '')"
+                                    />
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="tenant_city" class="form-label">City</label>
+                                    <input
+                                        id="tenant_city"
+                                        type="text"
+                                        name="city"
+                                        class="form-control"
+                                        t-att-value="search_filters.get('city', '')"
+                                    />
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="tenant_property_type" class="form-label">Property Type</label>
+                                    <select id="tenant_property_type" name="property_type" class="form-select">
+                                        <option value="">All Types</option>
+                                        <t t-foreach="property_types" t-as="property_type">
+                                            <option
+                                                t-att-value="property_type['id']"
+                                                t-att-selected="'selected' if search_filters.get('property_type') == property_type['id'] else None"
+                                            >
+                                                <t t-esc="property_type['name']"/>
+                                            </option>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">Search</button>
+                                    <a href="/Tenant" class="btn btn-secondary">Clear</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <t t-if="not tenants">
+                        <div class="alert alert-info">No tenants found matching your criteria.</div>
+                    </t>
+
+                    <div class="row">
+                        <t t-foreach="tenants" t-as="tenant">
+                            <div class="col-md-4 mb-4">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <t t-esc="tenant.name"/>
+                                        </h5>
+                                        <p class="card-text">
+                                            <strong>City:</strong>
+                                            <t t-esc="tenant.city or '-'"/><br/>
+                                            <strong>Property Type:</strong>
+                                            <span t-field="tenant.property_type"/><br/>
+                                            <strong>Property:</strong>
+                                            <t t-esc="tenant.property_id.name or '-'"/>
+                                        </p>
+                                    </div>
+                                    <div class="card-footer text-muted">
+                                        Joined: <span t-field="tenant.date_joined"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

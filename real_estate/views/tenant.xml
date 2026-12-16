@@ -25,6 +25,22 @@
                     <button name="get_tenant_name" string="Get Tenant Name" type="object" class="oe_highlight"/>
                 </header>
                 <sheet>
+                 <div name="button_box" class="oe_button_box">
+
+        <button name="action_view_tenants"
+                type="object"
+                class="oe_stat_button"
+             invisible="leases_count == 0"
+
+                icon="fa-users">
+
+            <field name="leases_count"
+                   widget="statinfo"
+                   string="Leases"/>
+
+        </button>
+
+    </div>
                     <group>
                         <group>
                             <field name="name"/>
@@ -34,7 +50,10 @@
                         </group>
                         <group>
                             <field name="phone"/>
+                                        <field name="user_id"/>
+
                             <field name="paid_amount"/>
+                <field name="property_id"/>
 
                             <field name="mobile"/>
                             <field name="city"/>
@@ -66,6 +85,7 @@
                 <field name="email"/>
                 <field name="phone"/>
                 <field name="city"/>
+
                 <filter string="Archived" name="filter_archived" domain="[('active', '=', False)]"/>
                 <group expand="0" string="Group By">
                     <filter string="Active" name="group_by_type" context="{'group_by': 'active'}"/>

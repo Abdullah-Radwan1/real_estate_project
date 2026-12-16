@@ -33,6 +33,8 @@
               <button name="make_draft" string="Make Draft" type="object" invisible="state == 'draft'" class="oe_highlight"/>
               <button name="make_active" string="Make Active" type="object" invisible="state == 'active'" class="oe_highlight"/>
               <button name="make_at_risk" string="Make At Risk" type="object" invisible="state == 'at_risk'" class="oe_highlight"/>
+<button name="%(real_estate.action_maintenance_request_wizard)d" string="Maintenance Request" type="action" context="{'default_lease_id': active_id}" invisible="state != 'active'"/>
+<button name="%(real_estate.action_lease_payment_wizard)d" string="Payment" type="action" context="{'default_lease_id': active_id}" invisible="state != 'active'"/>
 
              </header>
                 <sheet>
@@ -45,6 +47,7 @@
                         <group string="Property &amp; Tenant">
                             <field name="property_id"/>
                             <field name="tenant_id"/>
+                            <field name="total_payments"/>
                         </group>
                         <group string="Lease Term &amp; Financials">
                             <field name="start_date"/>
@@ -62,6 +65,17 @@
                         <page string="Notes" name="notes">
                             <field name="notes" placeholder="Add internal notes or lease terms here..."/>
                         </page>
+ <page string="Payments" name="payments">
+        <field name="payment_ids">
+            <tree>
+                <field name="payment_date"/>
+                <field name="due_date"/>
+                <field name="payment_method_id"/>
+                <field name="amount"/>
+            </tree>
+        </field>
+    </page>
+
                     </notebook>
                 </sheet>
                                 <div class="oe_chatter">

@@ -23,8 +23,20 @@ class Lease(models.Model):
         tracking=True,
         index=True
     )
+    total_payments = fields.Float(
+        compute='_compute_total_payments',
+        string='Total Paid',
+    )
+
     duration_months = fields.Integer(string='Duration (Months)', compute='_compute_duration', store=True)
     is_active = fields.Boolean(string='Currently Active', compute='_compute_is_active')
+    
+    payment_ids = fields.One2many(
+        'lease.payment',
+        'lease_id',
+        string='Payments',
+        readonly=True,
+    )
 
     created_by = fields.Many2one(
     'res.users',
@@ -47,6 +59,13 @@ class Lease(models.Model):
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
     today = fields.Date.today,
 
+    @api.depends('payment_ids.amount', 'payment_ids.payment_date')
+    def _compute_total_payments(self):
+        for lease in self:
+            paid_payments = lease.payment_ids.filtered(
+                lambda payment: payment.payment_date
+            )
+            lease.total_payments = sum(paid_payments.mapped('amount'))
 
 
     
@@ -133,3 +152,16 @@ class Lease(models.Model):
 
         return super().create(vals)
 
+    def action_view_payment(self):
+     self.ensure_one()
+
+     return {
+        'type': 'ir.actions.act_window',
+        'name': 'Payment',
+        'res_model': 'lease.payment',
+        'view_mode': 'list,form',
+        'domain': [('lease_id', '=', self.id)],
+        'context': {
+            'default_lease_id': self.id
+        }
+    }

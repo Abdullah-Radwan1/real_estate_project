@@ -11,9 +11,16 @@ class Tenant(models.Model):
     # === CORE FIELDS ===
     name = fields.Char(string='Tenant Name', required=True, index=True)
     email = fields.Char(string='Email', index=True)
+    partner_id = fields.Many2one(
+        'res.partner',
+        string='Portal User',
+        ondelete='set null',
+        index=True,
+    )
     phone = fields.Char(string='Phone Number')
     mobile = fields.Char(string='Mobile Number', tracking=True)
     city = fields.Char(string='City')
+    
     date_joined = fields.Date(
         string='Date Joined',
         default=fields.Date.today,
@@ -24,7 +31,11 @@ class Tenant(models.Model):
     notes = fields.Text(string='Notes')
     active = fields.Boolean(string='Active', default=True)
     property_id = fields.Many2one('real_estate.property', string='Property')
-    lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases')    
+    lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases')  
+    leases_count = fields.Integer(
+            string='Tenants',
+            compute='_compute_leases_count'
+        )  
     property_type = fields.Selection(
         [
             ('apartment', 'Apartment'),
@@ -36,6 +47,7 @@ class Tenant(models.Model):
         default='villa',
     )
     paid_amount= fields.Float(string='Total Paid Amount',compute='_compute_paid_amount')
+    user_id = fields.Many2one('res.users', string='Related User', index=True)
 
     def _calculate_age(self, date_of_birth):
         dob = fields.Date.to_date(date_of_birth)
@@ -97,7 +109,32 @@ class Tenant(models.Model):
         record.paid_amount=  sum( lease.monthly_rent + lease.deposit_paid
             for lease in active_leases)
 
-    @api.onchange('property_type')
+    @api.onchange('property_type', 'active')
     def _onchange_property_type(self):
-       for record in self:
-        record.notes = record.property_type
+     for record in self:
+        if record.active:
+            record.notes = dict(record._fields['property_type'].selection).get(record.property_type)
+        else:
+            record.notes = False
+
+    # homework
+
+
+    @api.depends('lease_ids')
+    def _compute_leases_count(self):
+            for record in self:
+                record.leases_count = len(record.lease_ids)
+    def action_view_tenants(self):
+         self.ensure_one()
+
+         return {
+            'type': 'ir.actions.act_window',
+            'name': 'Leases',
+            'res_model': 'real_estate.lease',
+            'view_mode': 'list,form',
+            'domain': [('property_id', '=', self.id)],
+            'target':'new',
+            'context': {
+                'default_property_id': self.id
+            }
+        }

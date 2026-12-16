@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+
+
     <!-- Main Menu (Top Level) -->
     <menuitem id="menu_real_estate_root"
               name="Real Estate"
@@ -23,5 +25,25 @@
               name="Lease"
               parent="menu_real_estate_root"
               action="action_lease"
-              sequence="20"/>
+              sequence="30"/>
+                  <menuitem id="payment"
+              name="Payments"
+              parent="menu_real_estate_root"
+              action="action_lease_payment"
+              sequence="40"/>
+                  <menuitem
+    id="payment_methods"
+    name="Payment Methods"
+    parent="menu_real_estate_root"
+    action="action_lease_payment_methods"
+    sequence="50"
+/>
+    <menuitem
+    id="maintenance_request"
+    name="Maintenance Request"
+    parent="menu_real_estate_root"
+    action="action_lease_maintenance_request"
+    sequence="60"
+/>
+
 </odoo>
