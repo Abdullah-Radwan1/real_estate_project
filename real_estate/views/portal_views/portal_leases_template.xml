@@ -16,7 +16,7 @@
                         <h1 class="mb16">My Leases</h1>
                         <t t-if="tenant">
                             <p>
-                                Hello <strong><t t-esc="tenant.name"/></strong>. Below are the leases linked to your tenant account.
+                                Hello <strong><t t-esc="portal_user_name"/></strong>. Below are the leases linked to your tenant account.
                             </p>
                         </t>
                         <t t-else="">

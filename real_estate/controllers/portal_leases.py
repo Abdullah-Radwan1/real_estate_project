@@ -11,6 +11,7 @@ class RealEstatePortal(CustomerPortal):
             ('user_id', '=', request.env.user.id)
         ], limit=1)
         lease_count = 0
+        current_user = request.env.user
         if tenant:
             lease_count = request.env['real_estate.lease'].sudo().search_count([
                 ('tenant_id', '=', tenant.id)
@@ -18,6 +19,7 @@ class RealEstatePortal(CustomerPortal):
         values.update({
             'lease_count': lease_count,
             'tenant': tenant,
+            'portal_user_name': current_user.name,
         })
         return values
 

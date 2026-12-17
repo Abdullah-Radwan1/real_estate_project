@@ -28,19 +28,20 @@ Long description of module's purpose
         'data/data.xml',
         'data/website_menu_data.xml',
 
-        'views/maintenance_wizzard.xml',
-        'views/payment_wizard.xml',
+        'views/wizards/maintenance_wizzard.xml',
+        'views/wizards/payment_wizard.xml',
         'views/views.xml',
         'views/templates.xml',
-        'views/property_views.xml',
+        'views/property.xml',
         'views/tenant.xml',
         'views/crm_custom.xml',
         'views/lease.xml',
-        'views/property_templates.xml',
-        'views/tenant_template.xml',
-        'views/portal_payment_template.xml',
-        'views/portal_leases_template.xml',
-     
+        'views/templates/property_templates.xml',
+        'views/templates/tenant_template.xml',
+        'views/portal_views/portal_payment_template.xml',
+        'views/portal_views/portal_leases_template.xml',
+        'views/portal_views/portal_maintenance_template.xml',
+
         'views/payments.xml',
         'views/payment_methods.xml',
         'views/maintenance.xml',
@@ -51,6 +52,8 @@ Long description of module's purpose
     # only loaded in demonstration mode
     'demo': [
         'demo/demo.xml',
+        
     ],
+    'application': True
 }
 

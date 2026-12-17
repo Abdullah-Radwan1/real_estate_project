@@ -23,7 +23,7 @@
                 </t>
                 <t t-elif="not payments">
                     <div class="alert alert-info" role="alert">
-                        No payments were found.
+                        <!-- No payments were found. -->
                     </div>
                 </t>
                 <t t-else="">
