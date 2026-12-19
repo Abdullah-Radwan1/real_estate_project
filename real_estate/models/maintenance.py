@@ -100,5 +100,25 @@ class MaintenanceRequest(models.Model):
             request.state = 'completed'
 
             
+    def send_maintenance_requests(self):
+        template = self.env.ref(
+            'real_estate.email_maintenance_template',
+        )
+        if not template:
+            raise UserError('Maintenance assignment email template is missing.')
 
+        for request in self:
+            if not request.assigned_to:
+                request.message_post(
+                    body='Could not send maintenance request: Assigned maintenance user is not found'
+                )
+                continue
 
+            template.with_context(
+                maintenance_requests=request.ids,
+            ).send_mail(request.id, force_send=True)
+            request.message_post(
+                body=f"Email sent to maintenance user {request.assigned_to.name}.",
+            )
+           
+     

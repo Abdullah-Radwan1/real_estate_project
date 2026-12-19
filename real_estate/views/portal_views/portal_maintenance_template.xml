@@ -11,57 +11,38 @@
 
                 <t t-if="maintenances">
 
-                    <div class="row g-3">
-                        <t t-foreach="maintenances" t-as="maintenance">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered align-middle">
 
-                            <div class="col-12 col-md-6 col-lg-4">
-                                <div class="card h-100 shadow-sm border-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tenant Name</th>
+                                    <th>Date</th>
+                                    <th>Tenant Phone</th>
+                                    <th>Issue Type</th>
+                                </tr>
+                            </thead>
 
-                                    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                                        <span class="fw-bold text-primary">
-                                            <span t-field="maintenance.name"/>
-                                        </span>
-                                        <span class="badge rounded-pill bg-secondary">
-                                            <span t-field="maintenance.state"/>
-                                        </span>
-                                    </div>
-
-                                    <div class="card-body">
-                                        <div class="mb-2">
-                                            <small class="text-muted d-block">Property</small>
-                                            <span class="fw-medium" t-field="maintenance.property_id.name"/>
-                                        </div>
-
-                                        <div class="mb-2">
-                                            <small class="text-muted d-block">Lease</small>
-                                            <span t-field="maintenance.lease_id.name"/>
-                                        </div>
-
-                                        <div class="row g-2 mt-2">
-                                            <div class="col-6">
-                                                <small class="text-muted d-block">Issue Type</small>
-                                                <span t-field="maintenance.issue_type"/>
-                                            </div>
-                                            <div class="col-6">
-                                                <small class="text-muted d-block">Urgency</small>
-                                                <span class="badge bg-light text-dark border">
-                                                    <span t-field="maintenance.urgency"/>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="card-footer bg-light border-top-0 d-flex justify-content-between align-items-center py-2">
-                                        <small class="text-muted">Scheduled Date</small>
-                                        <small class="fw-semibold">
+                            <tbody>
+                                <t t-foreach="maintenances" t-as="maintenance">
+                                    <tr>
+                                        <td>
+                                            <span t-field="maintenance.tenant_id.name"/>
+                                        </td>
+                                        <td>
                                             <span t-field="maintenance.scheduled_date"/>
-                                        </small>
-                                    </div>
+                                        </td>
+                                        <td>
+                                            <span t-field="maintenance.tenant_phone"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="maintenance.issue_type"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
 
-                                </div>
-                            </div>
-
-                        </t>
+                        </table>
                     </div>
 
                 </t>
@@ -79,10 +60,7 @@
     </template>
 
 
-    <template id="portal_my_maintenances_menu"
-              name="Portal My Home: My Maintenances"
-              inherit_id="portal.portal_my_home"
-              priority="32">
+    <template id="portal_my_maintenances_menu" name="Portal My Home: My Maintenances" inherit_id="portal.portal_my_home" priority="32">
 
         <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
             <t t-set="portal_service_category_enable" t-value="True"/>
@@ -94,7 +72,6 @@
                 <t t-set="text">View your maintenance requests and their status.</t>
                 <t t-set="url" t-value="'/my/maintenances'"/>
                 <t t-set="config_card" t-value="True"/>
-                <t t-set="placeholder_count" t-value="'maintenances_count'"/>
             </t>
         </div>
 

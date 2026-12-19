@@ -1,18 +1,16 @@
 {
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "Odoo: real_estate",
-            "type": "debugpy",
-            "request": "launch",
-            "python": "${workspaceFolder}/../../../venv_17/bin/python",
-            "program": "${workspaceFolder}/../../../Odoo_17/odoo-bin",
-            "cwd": "${workspaceFolder}/../../../Odoo_17",
-            "args": [
-                "--config=${workspaceFolder}/../../../Odoo_17.conf"
-            ],
-            "console": "integratedTerminal",
-            "justMyCode": false
-        }
-    ]
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Odoo: real_estate",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/../../../venv/bin/python",
+      "program": "${workspaceFolder}/../../../odoo/odoo-bin",
+      "cwd": "${workspaceFolder}/../../../odoo",
+      "args": ["--config=${workspaceFolder}/../../../odoo.conf"],
+      "console": "integratedTerminal",
+      "justMyCode": false
+    }
+  ]
 }

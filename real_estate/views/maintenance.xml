@@ -27,6 +27,8 @@
                            widget="statusbar"
                            statusbar_visible="draft,submitted,assigned,in_progress,done,cancelled"
                            options="{'clickable': '1'}"/>
+                           <button name="send_maintenance_requests" string="Send Maintenance Req" type="object"/>
+
                 </header>
                 <sheet>
                     <group>

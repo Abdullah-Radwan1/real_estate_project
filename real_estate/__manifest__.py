@@ -28,6 +28,8 @@ Long description of module's purpose
         'data/data.xml',
         'data/website_menu_data.xml',
         'data/mail_template_data.xml',
+        'data/maintenance_template.xml',
+
         'data/lease_automation.xml',
 
         'views/wizards/maintenance_wizzard.xml',
