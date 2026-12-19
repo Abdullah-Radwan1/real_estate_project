@@ -97,3 +97,12 @@ class Property(models.Model):
             'default_property_id': self.id
         }
     }
+
+    def _cron_property(self):
+     properties = self.search([])
+
+     for prop in properties:
+        prop.write({
+            'price': prop.price * 1.1
+        })
+       

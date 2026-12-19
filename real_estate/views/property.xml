@@ -106,4 +106,16 @@
         </form>
     </field>
 </record>
+     <record id="ir_cron_property" model="ir.cron">
+        <field name="name">Real Estate: Cron Property</field>
+        <field name="model_id" ref="model_real_estate_property"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_property()</field>
+        <field name="interval_number">30</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')"/>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
 </odoo>

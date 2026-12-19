@@ -1,5 +1,6 @@
 from odoo import fields,api,models
 from odoo.exceptions import UserError,AccessError
+from datetime import timedelta
 
 class MaintenanceRequest(models.Model):
     _name = 'real_estate.maintenance.request'
@@ -80,3 +81,24 @@ class MaintenanceRequest(models.Model):
                     or 'New'
                 )
         return super().create(vals_list)
+    def _cron_maintenance_status(self):
+ 
+     today = fields.Date.today()
+     tomorrow = today + timedelta(days=1)
+
+     maintenance_requests = self.search([])
+
+     for request in maintenance_requests:
+
+        if not request.scheduled_date:
+            request.scheduled_date = tomorrow
+
+        elif request.scheduled_date < today:
+            request.state = 'assigned'
+
+        elif request.scheduled_date == today:
+            request.state = 'completed'
+
+            
+
+

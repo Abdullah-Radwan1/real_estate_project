@@ -13,7 +13,7 @@
                 <field name="end_date"/>
                 <field name="monthly_rent"/>
                 <field name="deposit_paid"/>
-                                            <field name="created_by"/>
+                <field name="created_by"/>
 
             </tree>
         </field>
@@ -29,6 +29,7 @@
             <header>
             <field name="state" widget="statusbar"/>
               <button name="get_tenant_name" string="Get Tenant Name" type="object"  class="oe_highlight"/>
+<button name="send_reminder_email" string="Send Reminder" type="object"/>
 
               <button name="make_draft" string="Make Draft" type="object" invisible="state == 'draft'" class="oe_highlight"/>
               <button name="make_active" string="Make Active" type="object" invisible="state == 'active'" class="oe_highlight"/>
@@ -163,6 +164,19 @@
             </p>
         </field>
         
+    </record>
+
+    <record id="ir_cron_auto_expire_leases" model="ir.cron">
+        <field name="name">Real Estate: Auto Expire Leases</field>
+        <field name="model_id" ref="model_real_estate_lease"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_auto_expire_leases()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')"/>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
     </record>
 
 </odoo>

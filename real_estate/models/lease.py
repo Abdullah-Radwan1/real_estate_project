@@ -59,6 +59,9 @@ class Lease(models.Model):
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
     today = fields.Date.today,
 
+    next_payment_date = fields.Date(string='Last Reminder Sent')
+    last_reminder_date = fields.Date(string='Last Reminder Sent', readonly=True)
+
     @api.depends('payment_ids.amount', 'payment_ids.payment_date')
     def _compute_total_payments(self):
         for lease in self:
@@ -165,3 +168,29 @@ class Lease(models.Model):
             'default_lease_id': self.id
         }
     }
+
+
+    def send_reminder_email(self):
+        template_xml_id = 'real_estate.email_template_payment_upcoming'
+        if not template_xml_id:
+            return
+            
+        template = self.env.ref(template_xml_id, raise_if_not_found=False)
+        if not template:
+            return
+
+        for lease in self:
+            if not lease.tenant_id.email:
+                lease.message_post(body="Could not send reminder: Tenant has no email.")
+                continue
+            template.send_mail(lease.id, force_send=True)
+            lease.last_reminder_date = fields.Date.today()
+
+    def _cron_auto_expire_leases(self):
+        """Scheduled action - expire leases whose end date has passed"""
+        today = fields.Date.today()
+        expired_leases = self.search([
+            ('end_date', '<', today),
+        ])
+        for lease in expired_leases:
+            lease.write({'state': 'expired'})
