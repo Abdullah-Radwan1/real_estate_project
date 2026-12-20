@@ -3,7 +3,7 @@ from odoo.exceptions import UserError,AccessError
 from datetime import timedelta
 
 class MaintenanceRequest(models.Model):
-    _name = 'real_estate.maintenance.request'
+    _name = 'maintenance.request'
     _description = 'Property Maintenance Request'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
@@ -110,7 +110,15 @@ class MaintenanceRequest(models.Model):
         for request in self:
             if not request.assigned_to:
                 request.message_post(
-                    body='Could not send maintenance request: Assigned maintenance user is not found'
+                    body='Could not send maintenance request: Assigned maintenance user is not found',
+                    subtype_xmlid="mail.mt_note",
+                )
+                continue
+
+            if not request.assigned_to.email:
+                request.message_post(
+                    body=f"Could not send maintenance request: User {request.assigned_to.name} has no email address.",
+                    subtype_xmlid="mail.mt_note",
                 )
                 continue
 
@@ -118,7 +126,8 @@ class MaintenanceRequest(models.Model):
                 maintenance_requests=request.ids,
             ).send_mail(request.id, force_send=True)
             request.message_post(
-                body=f"Email sent to maintenance user {request.assigned_to.name}.",
+                body=f"Email sent to {request.assigned_to.name}",
+                subtype_xmlid="mail.mt_note",
             )
            
      

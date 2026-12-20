@@ -1,80 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_maintenance_request_tree" model="ir.ui.view">
-        <field name="name">real_estate.maintenance.request.tree</field>
-        <field name="model">real_estate.maintenance.request</field>
+        <field name="name">maintenance.request.tree</field>
+        <field name="model">maintenance.request</field>
         <field name="arch" type="xml">
             <tree string="Maintenance Requests">
-                <field name="name"/>
-                <field name="lease_id"/>
-                <field name="property_id"/>
-                <field name="tenant_id"/>
-                <field name="issue_type"/>
-                <field name="urgency"/>
-                <field name="preferred_date"/>
-                <field name="state"/>
+                <field name="name" />
+                <field name="lease_id" />
+                <field name="property_id" />
+                <field name="tenant_id" />
+                <field name="issue_type" />
+                <field name="urgency" />
+                <field name="preferred_date" />
+                <field name="state" />
             </tree>
         </field>
     </record>
 
     <record id="view_maintenance_request_form" model="ir.ui.view">
-        <field name="name">real_estate.maintenance.request.form</field>
-        <field name="model">real_estate.maintenance.request</field>
+        <field name="name">maintenance.request.form</field>
+        <field name="model">maintenance.request</field>
         <field name="arch" type="xml">
             <form string="Maintenance Request">
                 <header>
                     <field name="state"
-                           widget="statusbar"
-                           statusbar_visible="draft,submitted,assigned,in_progress,done,cancelled"
-                           options="{'clickable': '1'}"/>
-                           <button name="send_maintenance_requests" string="Send Maintenance Req" type="object"/>
+                        widget="statusbar"
+                        statusbar_visible="draft,submitted,assigned,in_progress,done,cancelled"
+                        options="{'clickable': '1'}" />
+                    <button name="send_maintenance_requests" string="Send Maintenance Req"
+                        type="object" />
 
                 </header>
                 <sheet>
                     <group>
                         <group>
-                            <field name="name"/>
-                            <field name="lease_id"/>
-                            <field name="property_id"/>
-                            <field name="tenant_id"/>
-                            <field name="tenant_phone"/>
-                            <field name="total_cost"/>
+                            <field name="name" />
+                            <field name="lease_id" />
+                            <field name="property_id" />
+                            <field name="tenant_id" />
+                            <field name="tenant_phone" />
+                            <field name="total_cost" />
                         </group>
                         <group>
-                            <field name="issue_type"/>
-                            <field name="urgency"/>
-                            <field name="preferred_date"/>
+                            <field name="issue_type" />
+                            <field name="urgency" />
+                            <field name="preferred_date" />
                         </group>
                     </group>
                     <group>
-                        <field name="description"/>
+                        <field name="description" />
                     </group>
                     <group string="Work Details">
-                        <field name="assigned_to"/>
-                        <field name="scheduled_date"/>
-                        <field name="completion_date"/>
-                        <field name="actual_cost"/>
+                        <field name="assigned_to" />
+                        <field name="scheduled_date" />
+                        <field name="completion_date" />
+                        <field name="actual_cost" />
                     </group>
                 </sheet>
-                <chatter/>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" />
+                    <field name="activity_ids" />
+                    <field name="message_ids" />
+                </div>
             </form>
         </field>
     </record>
 
     <record id="view_maintenance_request_search" model="ir.ui.view">
-        <field name="name">real_estate.maintenance.request.search</field>
-        <field name="model">real_estate.maintenance.request</field>
+        <field name="name">maintenance.request.search</field>
+        <field name="model">maintenance.request</field>
         <field name="arch" type="xml">
             <search string="Search Maintenance Requests">
-                <field name="name"/>
-                <field name="lease_id"/>
-                <field name="tenant_id"/>
-                <field name="issue_type"/>
-                <filter string="Open" name="open" domain="[('state', 'not in', ['done', 'cancelled'])]"/>
-                <filter string="Completed" name="completed" domain="[('state', '=', 'done')]"/>
+                <field name="name" />
+                <field name="lease_id" />
+                <field name="tenant_id" />
+                <field name="issue_type" />
+                <filter string="Open" name="open"
+                    domain="[('state', 'not in', ['done', 'cancelled'])]" />
+                <filter string="Completed" name="completed" domain="[('state', '=', 'done')]" />
                 <group expand="0" string="Group By">
-                    <filter string="State" name="group_by_state" context="{'group_by': 'state'}"/>
-                    <filter string="Urgency" name="group_by_urgency" context="{'group_by': 'urgency'}"/>
+                    <filter string="State" name="group_by_state" context="{'group_by': 'state'}" />
+                    <filter string="Urgency" name="group_by_urgency"
+                        context="{'group_by': 'urgency'}" />
                 </group>
             </search>
         </field>
@@ -82,21 +89,33 @@
 
     <record id="action_lease_maintenance_request" model="ir.actions.act_window">
         <field name="name">Maintenance Requests</field>
-        <field name="res_model">real_estate.maintenance.request</field>
+        <field name="res_model">maintenance.request</field>
         <field name="view_mode">tree,form</field>
     </record>
 
+    <!-- Bulk Assign Action (Action Menu) -->
+    <record id="action_maintenance_bulk_assign" model="ir.actions.act_window">
+        <field name="name">Bulk Assign</field>
+        <field name="res_model">maintenance.bulk.assign.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_maintenance_request" />
+        <field name="binding_view_types">list</field>
+        <field name="context">{'default_request_ids': active_ids}</field>
+    </record>
 
-     <record id="ir_cron_maintenance_status" model="ir.cron">
+
+    <record id="ir_cron_send_maintenance_requests" model="ir.cron">
         <field name="name">Real Estate: Maintenance Status</field>
-        <field name="model_id" ref="model_real_estate_maintenance_request"/>
+        <field name="model_id" ref="model_maintenance_request" />
         <field name="state">code</field>
         <field name="code">model._cron_maintenance_status()</field>
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
         <field name="numbercall">-1</field>
-        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')"/>
-        <field name="doall" eval="False"/>
-        <field name="active" eval="True"/>
+        <field name="nextcall"
+            eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')" />
+        <field name="doall" eval="False" />
+        <field name="active" eval="True" />
     </record>
 </odoo>

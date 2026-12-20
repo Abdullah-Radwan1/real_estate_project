@@ -10,7 +10,7 @@ class RealEstatePortal(CustomerPortal):
        values = super()._prepare_portal_layout_values()
 
        current_user = request.env.user
-       Maintenance = request.env['real_estate.maintenance.request'].sudo()
+       Maintenance = request.env['maintenance.request'].sudo()
 
        domain = (
             [('assigned_to', '=', current_user.id)]
@@ -47,7 +47,7 @@ class RealEstatePortal(CustomerPortal):
 #  def _get_portal_tenant_data(self):
 #     tenant = self._get_portal_tenant()
 
-#     Maintenance = request.env['real_estate.maintenance.request'].sudo()
+#     Maintenance = request.env['maintenance.request'].sudo()
 
 #     maintenances = Maintenance.search([
 #         ('tenant_id', '=', tenant.id)

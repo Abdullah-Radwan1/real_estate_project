@@ -2,6 +2,7 @@ from odoo import http
 from odoo.http import request
 from werkzeug.urls import url_quote
 from odoo.addons.portal.controllers.portal import CustomerPortal
+from odoo.exceptions import UserError, ValidationError, AccessError
 
 class PropertyController(http.Controller):
     

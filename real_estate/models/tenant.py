@@ -30,6 +30,11 @@ class Tenant(models.Model):
     age = fields.Integer(string='Age')
     notes = fields.Text(string='Notes')
     active = fields.Boolean(string='Active', default=True)
+    prefered_payment_method = fields.Many2one(
+        'real_estate.payment.method',
+        string='Payment Method',
+        ondelete='restrict',
+    )
     property_id = fields.Many2one('real_estate.property', string='Property')
     lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases')  
     leases_count = fields.Integer(
@@ -78,8 +83,10 @@ class Tenant(models.Model):
         return super().create(vals_list)
 
 
-
     def write(self, vals):
+        for record in self:
+            if record.age <= 1:
+                 raise ValidationError("too young ma boy ")
         if 'date_of_birth' in vals:
             if vals['date_of_birth']:
                 vals['age'] = self._calculate_age(vals['date_of_birth'])
@@ -87,7 +94,17 @@ class Tenant(models.Model):
                 vals['age'] = 0
         return super().write(vals)
 
-
+    @api.constrains('age')
+    def _check_age(self):
+     for record in self:
+        if record.age <= 1:
+            raise ValidationError("Too young ma boy!")
+        
+    @api.constrains("age",'phone')
+    def check_age_and_phone(self):
+     for record in self:
+                if record.age == record.phone:
+                     raise ValidationError("noo phone and age must not be the same")
 
     def copy(self, default=None):
         default = dict(default or {})
@@ -121,9 +138,18 @@ class Tenant(models.Model):
 
 
     @api.depends('lease_ids')
+    @api.constrains('age')
     def _compute_leases_count(self):
             for record in self:
                 record.leases_count = len(record.lease_ids)
+
+
+    @api.constrains('age')
+    def _check(self):
+            for record in self:
+                record.leases_count = len(record.lease_ids)
+
+
     def action_view_tenants(self):
          self.ensure_one()
 
@@ -138,3 +164,6 @@ class Tenant(models.Model):
                 'default_property_id': self.id
             }
         }
+    _sql_constraints = [
+        ('email_unique', 'UNIQUE(email)', 'Email must be unique! This email is already registered.'),
+    ]

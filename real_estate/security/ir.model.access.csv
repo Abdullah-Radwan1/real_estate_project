@@ -9,6 +9,8 @@ access_lease_user,lease.user,model_real_estate_lease,group_lease_user,1,1,1,0
 access_lease_manager,lease.manager,model_real_estate_lease,group_lease_manager,1,1,1,1
 access_lease_payment_user,lease.payment user,model_lease_payment,,1,1,1,1
 access_payment_method_user,payment.method user,model_real_estate_payment_method,,1,1,1,1
-access_maintenance_request_user,maintenance.request user,model_real_estate_maintenance_request,,1,1,1,1
-access_maintenance_request_wizard,maintenance.request.wizard user,model_real_estate_maintenance_request_wizard,,1,1,1,1
+access_maintenance_request_user,maintenance.request user,model_maintenance_request,,1,1,1,1
+access_maintenance_request_wizard,maintenance.request.wizard user,model_maintenance_request_wizard,,1,1,1,1
 access_payment_wizard,lease.payment.wizard user,model_lease_payment_wizard,,1,1,1,1
+access_maintenance_bulk_assign_wizard,maintenance.bulk.assign.wizard user,model_maintenance_bulk_assign_wizard,,1,1,1,1
+access_lease_bulk_status_wizard,lease.bulk.status.wizard user,model_lease_bulk_status_wizard,,1,1,1,1

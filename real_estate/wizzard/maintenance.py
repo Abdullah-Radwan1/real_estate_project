@@ -3,7 +3,7 @@ from odoo import models, fields, api
 
 
 class MaintenanceRequestWizard(models.TransientModel):
-    _name = 'real_estate.maintenance.request.wizard'
+    _name = 'maintenance.request.wizard'
     _description = 'Maintenance Request Wizard'
 
     name = fields.Char(string='Name', required=True, tracking=True)
@@ -37,12 +37,13 @@ class MaintenanceRequestWizard(models.TransientModel):
 
     preferred_date = fields.Date()
     tenant_phone = fields.Char()
+    assigned_to = fields.Many2one('res.users', string='Assigned To', required=True)
 
     def action_submit_request(self):
         self.ensure_one()
 
         maintenance_request = self.env[
-            'real_estate.maintenance.request'
+            'maintenance.request'
         ].create({
             'property_id': self.property_id.id,
             'lease_id': self.lease_id.id,
@@ -51,6 +52,7 @@ class MaintenanceRequestWizard(models.TransientModel):
             'urgency': self.urgency,
             'preferred_date': self.preferred_date,
             'tenant_phone': self.tenant_phone,
+            'assigned_to': self.assigned_to.id,
             'state': 'submitted',
         })
 

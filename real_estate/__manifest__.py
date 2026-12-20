@@ -34,6 +34,8 @@ Long description of module's purpose
 
         'views/wizards/maintenance_wizzard.xml',
         'views/wizards/payment_wizard.xml',
+        'views/wizards/bulk_view.xml',
+
         'views/views.xml',
         'views/templates.xml',
         'views/property.xml',

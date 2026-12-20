@@ -1,5 +1,5 @@
 from odoo import models, fields, api
-from odoo.exceptions import UserError,AccessError
+from odoo.exceptions import UserError, ValidationError, AccessError
 
 class Property(models.Model):
     _name = 'real_estate.property'
@@ -13,6 +13,7 @@ class Property(models.Model):
     bedrooms = fields.Integer(string='Bedrooms', required=True)
     bathrooms = fields.Integer(string='Bathrooms', default=1)
     available = fields.Boolean(string='Available', default=True, index=True) 
+    available_from = fields.Date(string='Available From', index=True) 
     square_feet = fields.Float(string='Square Feet')
     agent_id = fields.Many2one('res.users', string='Agent')
     lease_ids = fields.One2many('real_estate.lease', 'property_id', string='Leases',readonly=True)  
@@ -105,4 +106,46 @@ class Property(models.Model):
         prop.write({
             'price': prop.price * 1.1
         })
-       
+# 
+    @api.constrains('start_date', 'end_date')
+    def _check_dates(self):
+        """Ensure end date is after start date"""
+        for record in self:
+            if record.start_date and record.end_date:
+                if record.end_date <= record.start_date:
+                    raise ValidationError("End date must be after start date")
+
+    @api.constrains('bedrooms')
+    def _check_bedrooms(self):
+        for record in self:
+                if record.bedrooms <= 5:
+                    raise ValidationError("bedrooms must be more than 5")
+    @api.constrains('available_from')
+    def _check_available_from(self):
+        for record in self:
+                if record.available_from < fields.Date.today():
+                    raise ValidationError("End date must be after start date")
+    @api.constrains('price')
+    def _check_price(self):
+        for record in self:
+                if record.price <= 500:
+                    raise ValidationError("price is low")
+
+
+    def action_mark_as_true(self):
+     self.write({
+        'available': True,
+     })
+
+
+     return {
+        'type': 'ir.actions.client',
+        'tag': 'display_notification',
+        'params': {
+            'title': 'Assignments Complete',
+            'message': f'Successfully marked them as available.',
+            'type': 'success',
+            'sticky': False,
+        }
+    }
+                

@@ -1,71 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <template id="portal_my_maintenances" name="My Maintenance Requests">
-        <t t-call="portal.portal_layout">
-
-            <div class="container mt-4">
-                <h3>My Maintenance Requests</h3>
-
-                <table class="table table-bordered table-striped mt-3">
-                    <thead>
-                        <tr>
-                            <th>Tenant Name</th>
-                            <th>Date</th>
-                            <th>Tenant Phone</th>
-                            <th>Issue Type</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <t t-foreach="assigned_maintenances" t-as="maintenance">
-                            <tr>
-                                <td>
-                                    <span t-field="maintenance.tenant_id.name"/>
-                                </td>
-                                <td>
-                                    <span t-field="maintenance.scheduled_date"/>
-                                </td>
-                                <td>
-                                    <span t-field="maintenance.tenant_phone"/>
-                                </td>
-                                <td>
-                                    <span t-field="maintenance.issue_type"/>
-                                </td>
-                            </tr>
-                        </t>
-
-                        <tr t-if="not assigned_maintenances">
-                            <td colspan="4" class="text-center">
-                                No maintenance requests found.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-
-            </div>
-
-        </t>
-    </template>
-
-</odoo>
-
-
-
-<!-- <?xml version="1.0" encoding="utf-8"?>
-<odoo>
-
     <record id="email_maintenance_template" model="mail.template">
         <field name="name">Maintenance: Assigned Requests</field>
-        <field name="model_id" ref="model_real_estate_maintenance_request"/>
+        <field name="model_id" ref="model_maintenance_request" />
         <field name="subject">Assigned Maintenance Requests</field>
         <field name="email_from">{{ user.email_formatted }}</field>
         <field name="email_to">{{ object.assigned_to.email }}</field>
 
         <field name="body_html" type="html">
             <div>
-                <p>Hello <t t-out="object.assigned_to.name"/>
-,</p>
+                <p>Hello <t t-out="object.assigned_to.name" />,</p>
 
                 <p>Your maintenance requests:</p>
 
@@ -80,20 +25,22 @@
                     </thead>
                     <tbody>
                         <t t-foreach="ctx.get('maintenance_requests', [])" t-as="request_id">
-                            <t t-set="request" t-value="env['real_estate.maintenance.request'].browse(request_id)"/>
+                            <t t-set="request"
+                                t-value="env['maintenance.request'].browse(request_id)" />
 
                             <tr>
                                 <td>
-                                    <t t-out="request.tenant_id.name"/>
+                                    <t t-out="request.tenant_id.name" />
                                 </td>
                                 <td>
-                                    <t t-out="request.scheduled_date"/>
+                                    <t t-out="request.scheduled_date" />
                                 </td>
                                 <td>
-                                    <t t-out="request.tenant_phone"/>
+                                    <t t-out="request.tenant_phone" />
                                 </td>
                                 <td>
-                                    <t t-out="dict(request._fields['issue_type'].selection).get(request.issue_type)"/>
+                                    <t
+                                        t-out="dict(request._fields['issue_type'].selection).get(request.issue_type)" />
                                 </td>
                             </tr>
                         </t>
@@ -102,8 +49,8 @@
 
             </div>
         </field>
-        <field name="auto_delete" eval="False"/>
+        <field name="auto_delete" eval="False" />
 
     </record>
 
-</odoo> -->
+</odoo>
