@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_tenant_summary" model="ir.actions.report">
+        <field name="name">Tenant Summary</field>
+        <field name="model">real_estate.tenant</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">real_estate.report_tenant_summary</field>
+        <field name="report_file">real_estate.report_tenant_summary</field>
+        <field name="binding_model_id" ref="model_real_estate_tenant" />
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_tenant_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Tenant Summary</h2>
+
+                        <table class="table table-sm table-bordered mt-3">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 30%;">Name</th>
+                                    <td>
+                                        <span t-field="o.name" />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Email</th>
+                                    <td>
+                                        <span t-field="o.email" />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Phone</th>
+                                    <td>
+                                        <span t-field="o.phone" />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Leases</th>
+                                    <td>
+                                        <t t-if="o.lease_ids">
+                                            <ul class="list-unstyled mb-0">
+                                                <t t-foreach="o.lease_ids.exists()" t-as="lease">
+                                                    <li>
+                                                        <span t-field="lease.name" />
+                                                    </li>
+                                                </t>
+                                            </ul>
+                                        </t>
+                                        <t t-else="">
+                                            <span>No leases</span>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

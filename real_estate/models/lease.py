@@ -27,7 +27,6 @@ class Lease(models.Model):
         compute='_compute_total_payments',
         string='Total Paid',
     )
-
     duration_months = fields.Integer(string='Duration (Months)', compute='_compute_duration', store=True)
     is_active = fields.Boolean(string='Currently Active', compute='_compute_is_active')
     
@@ -57,21 +56,36 @@ class Lease(models.Model):
       string="Start Date",readonly=True,tracking=True)
     end_date = fields.Date(string='End Date', required=True)
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
+    total_maintenance = fields.Float(
+    compute='_compute_total_maintenance',
+    string='Total Maintenance',
+)
     today = fields.Date.today,
-
+    currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
+    maintenance_ids = fields.One2many(
+        'maintenance.request',
+        'lease_id',
+        string='Maintenances',
+        readonly=True,
+    )
     next_payment_date = fields.Date(string='Last Reminder Sent')
     last_reminder_date = fields.Date(string='Last Reminder Sent', readonly=True)
 
-    @api.depends('payment_ids.amount', 'payment_ids.payment_date')
+
+
+    @api.depends('maintenance_ids.actual_cost')
+    def _compute_total_maintenance(self):
+     for lease in self:
+        lease.total_maintenance = sum(
+            lease.maintenance_ids.mapped('total_cost')
+        )
+    @api.depends('payment_ids.amount')
     def _compute_total_payments(self):
         for lease in self:
             paid_payments = lease.payment_ids.filtered(
                 lambda payment: payment.payment_date
             )
             lease.total_payments = sum(paid_payments.mapped('amount'))
-
-
-    
     @api.depends('start_date', 'end_date')
     def _compute_duration(self):
         """Calculate lease duration in months"""
@@ -203,4 +217,7 @@ class Lease(models.Model):
                 if record.end_date <= record.start_date:
                     raise ValidationError("End date must be after start date")
 
-    
+
+    def action_print_lease_summary(self):
+         self.ensure_one()
+         return self.env.ref('real_estate.action_report_lease_summary').report_action(self)

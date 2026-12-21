@@ -85,26 +85,21 @@ class Tenant(models.Model):
 
     def write(self, vals):
         for record in self:
-            if record.age <= 1:
-                 raise ValidationError("too young ma boy ")
-        if 'date_of_birth' in vals:
+         
+         if 'date_of_birth' in vals:
             if vals['date_of_birth']:
                 vals['age'] = self._calculate_age(vals['date_of_birth'])
             else:
                 vals['age'] = 0
         return super().write(vals)
 
-    @api.constrains('age')
-    def _check_age(self):
-     for record in self:
-        if record.age <= 1:
-            raise ValidationError("Too young ma boy!")
+
         
-    @api.constrains("age",'phone')
-    def check_age_and_phone(self):
-     for record in self:
-                if record.age == record.phone:
-                     raise ValidationError("noo phone and age must not be the same")
+    # @api.constrains("age",'phone')
+    # def check_age_and_phone(self):
+    #  for record in self:
+    #             if record.age == record.phone:
+    #                  raise ValidationError("noo phone and age must not be the same")
 
     def copy(self, default=None):
         default = dict(default or {})
@@ -167,3 +162,7 @@ class Tenant(models.Model):
     _sql_constraints = [
         ('email_unique', 'UNIQUE(email)', 'Email must be unique! This email is already registered.'),
     ]
+
+    def action_print_tenant_summary(self):
+            self.ensure_one()
+            return self.env.ref('real_estate.action_report_tenant_summary').report_action(self)

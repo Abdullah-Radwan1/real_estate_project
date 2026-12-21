@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_lease_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="lease">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Lease Summary </h2>
+
+                        <h4 class="mt-4">Lease Payments</h4>
+
+                        <t t-if="lease.payment_ids">
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Payment start Date</th>
+                                        <th>Payment start Date</th>
+
+                                        <th>Payment start Date</th>
+                                        <th>property</th>
+
+                                        <th>tenant name</th>
+
+
+                                        <th>Payment Method</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <t t-foreach="lease.payment_ids" t-as="payment">
+                                        <tr>
+                                            <td>
+                                                <span t-field="payment.payment_date" />
+                                            </td>
+
+                                            <td>
+                                                <span t-field="payment.payment_method_id" />
+                                            </td>
+
+                                            <td class="text-end">
+                                                <span t-field="payment.amount"
+                                                    t-options="{'widget': 'monetary', 'display_currency': lease.currency_id}" />
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="2" class="text-end">
+                                            <strong>Total Payments</strong>
+                                        </td>
+                                        <td class="text-end">
+                                            <strong>
+                                                <span t-field="lease.total_payments"
+                                                    t-options="{'widget': 'monetary', 'display_currency': lease.currency_id}" />
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </t>
+
+                        <t t-else="">
+                            <p class="text-muted">No payments found for this lease.</p>
+                        </t>
+
+                        <t t-call="real_estate.report_lease_maintenance_table" />
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+
+    <template id="report_lease_maintenance_table">
+
+        <h4 class="mt-4">Maintenance Requests</h4>
+
+        <t t-if="lease.maintenance_ids">
+            <table class="table table-sm table-bordered">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Issue Type</th>
+                        <th>Description</th>
+                        <th>Urgency</th>
+                        <th>Status</th>
+                        <th class="text-end">Actual Cost</th>
+                        <th class="text-end">Total Cost</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <t t-foreach="lease.maintenance_ids" t-as="request">
+                        <tr>
+                            <td>
+                                <span t-field="request.name" />
+                            </td>
+
+                            <td>
+                                <span t-field="request.issue_type" />
+                            </td>
+
+                            <td>
+                                <span t-field="request.description" />
+                            </td>
+
+                            <td>
+                                <span t-field="request.urgency" />
+                            </td>
+
+                            <td>
+                                <span t-field="request.state" />
+                            </td>
+
+                            <td class="text-end">
+                                <span t-field="request.actual_cost"
+                                    t-options="{'widget': 'monetary', 'display_currency': lease.currency_id}" />
+                            </td>
+
+                            <td class="text-end">
+                                <span t-field="request.total_cost"
+                                    t-options="{'widget': 'monetary', 'display_currency': lease.currency_id}" />
+                            </td>
+                        </tr>
+                    </t>
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td colspan="6" class="text-end">
+                            <strong>Total Maintenance</strong>
+                        </td>
+                        <td class="text-end">
+                            <strong>
+                                <span t-field="lease.total_maintenance"
+                                    t-options="{'widget': 'monetary', 'display_currency': lease.currency_id}" />
+                            </strong>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </t>
+
+        <t t-else="">
+            <p class="text-muted">No maintenance requests found for this lease.</p>
+        </t>
+
+    </template>
+
+</odoo>

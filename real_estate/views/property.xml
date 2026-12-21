@@ -6,12 +6,12 @@
         <field name="model">real_estate.property</field>
         <field name="arch" type="xml">
             <tree string="Properties">
-                <field name="name"/>
-                <field name="property_type"/>
-                <field name="price"/>
-                <field name="bedrooms"/>
-                <field name="available"/>
-                <field name="occupied"/>
+                <field name="name" />
+                <field name="property_type" />
+                <field name="price" />
+                <field name="bedrooms" />
+                <field name="available" />
+                <field name="occupied" />
             </tree>
         </field>
     </record>
@@ -22,102 +22,105 @@
         <field name="view_mode">tree,form</field>
     </record>
 
-<!-- Property Form View -->
-<record id="view_property_form" model="ir.ui.view">
-    <field name="name">real_estate.property.form</field>
-    <field name="model">real_estate.property</field>
-    <field name="arch" type="xml">
-        <form string="Property">
-            <header>
-                <button name="mark_as_available"
+    <!-- Property Form View -->
+    <record id="view_property_form" model="ir.ui.view">
+        <field name="name">real_estate.property.form</field>
+        <field name="model">real_estate.property</field>
+        <field name="arch" type="xml">
+            <form string="Property">
+                <header>
+                    <button name="mark_as_available"
                         string="Mark as Available"
                         type="object"
                         invisible="available"
-                        class="oe_highlight"/>
+                        class="oe_highlight" />
 
-                <button name="mark_as_occupied"
+                    <button name="mark_as_occupied"
                         string="Mark as occupied"
                         type="object"
                         invisible="occupied"
-                        class="oe_highlight"/>
+                        class="oe_highlight" />
 
-                <button name="get_available_properties"
+                    <button name="get_available_properties"
                         string="Get Available Properties"
                         type="object"
-                        class="oe_highlight"/>
-            </header>
+                        class="oe_highlight" />
+                </header>
 
-            <sheet>
-                <!-- Smart Buttons -->
-        <div name="button_box" class="oe_button_box">
+                <sheet>
+                    <!-- Smart Buttons -->
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_print_property_summary" string="Print PDF Report"
+                            type="object" class="btn-primary" />
 
-            <button name="action_view_tenants"
-                    type="object"
-                    class="oe_stat_button"
-                    icon="fa-users"
-                    invisible="leases_count == 0">
+                        <button name="action_view_tenants"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-users"
+                            invisible="leases_count == 0">
 
-                <field name="leases_count"
-                    widget="statinfo"
-                    string="Leases"/>
+                            <field name="leases_count"
+                                widget="statinfo"
+                                string="Leases" />
 
-            </button>
+                        </button>
 
-        </div>
+                    </div>
 
-                <div class="oe_title">
-                    <h1>
-                        <field name="name" placeholder="Property Name"/>
-                    </h1>
-                </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Property Name" />
+                        </h1>
+                    </div>
 
-                <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <field name="image_1920" widget="image" class="oe_avatar" />
 
-                <group string="Property Details">
-                    <group>
-                        <field name="property_type"/>
-                        <field name="available"/>
-                        <field name="occupied"/>
-                                                <field name="available_from"/>
+                    <group string="Property Details">
+                        <group>
+                            <field name="property_type" />
+                            <field name="available" />
+                            <field name="occupied" />
+                            <field name="available_from" />
 
+                        </group>
+                        <group>
+                            <field name="price" />
+                            <field name="bedrooms" />
+                            <field name="bathrooms" />
+                        </group>
                     </group>
-                    <group>
-                        <field name="price"/>
-                        <field name="bedrooms"/>
-                        <field name="bathrooms"/>
-                    </group>
-                </group>
 
-                <notebook>
-                    <page string="Description">
-                        <field name="description"/>
-                    </page>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description" />
+                        </page>
 
-                    <page string="Leases">
-                        <field name="lease_ids">
-                            <tree create="false" delete="false">
-                                <field name="name"/>
-                                <field name="tenant_id"/>
-                                <field name="start_date"/>
-                                <field name="end_date"/>
-                            </tree>
-                        </field>
-                    </page>
-                </notebook>
-            </sheet>
-        </form>
-    </field>
-</record>
-     <record id="ir_cron_property" model="ir.cron">
+                        <page string="Leases">
+                            <field name="lease_ids">
+                                <tree create="false" delete="false">
+                                    <field name="name" />
+                                    <field name="tenant_id" />
+                                    <field name="start_date" />
+                                    <field name="end_date" />
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="ir_cron_property" model="ir.cron">
         <field name="name">Real Estate: Cron Property</field>
-        <field name="model_id" ref="model_real_estate_property"/>
+        <field name="model_id" ref="model_real_estate_property" />
         <field name="state">code</field>
         <field name="code">model._cron_property()</field>
         <field name="interval_number">30</field>
         <field name="interval_type">days</field>
         <field name="numbercall">-1</field>
-        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')"/>
-        <field name="doall" eval="False"/>
-        <field name="active" eval="True"/>
+        <field name="nextcall"
+            eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')" />
+        <field name="doall" eval="False" />
+        <field name="active" eval="True" />
     </record>
 </odoo>

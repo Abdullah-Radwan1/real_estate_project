@@ -35,7 +35,12 @@ Long description of module's purpose
         'views/wizards/maintenance_wizzard.xml',
         'views/wizards/payment_wizard.xml',
         'views/wizards/bulk_view.xml',
-
+'reports/templates/property_template.xml',
+'reports/property_report.xml',
+'reports/tenant_report.xml',
+'reports/templates/lease_template.xml',
+'reports/lease_report.xml',
+'reports/templates/tenant_template.xml',
         'views/views.xml',
         'views/templates.xml',
         'views/property.xml',
@@ -61,6 +66,9 @@ Long description of module's purpose
         'demo/demo.xml',
         
     ],
+        'external_dependencies': {
+        'python': ['xlsxwriter'],  # or 'openpyxl'
+    }, 
     'application': True
 }
 

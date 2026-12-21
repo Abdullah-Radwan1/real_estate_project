@@ -8,8 +8,10 @@ class Property(models.Model):
     name = fields.Char(string='Property Name', required=True, index=True)
     description = fields.Text(string='Description')
     image_1920 = fields.Image(string='Property Image', max_width=1920, max_height=1920)
-    
-    price = fields.Float(string='Monthly Rent', required=True)    
+    currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
+
+    price = fields.Float(string='Monthly Rent', required=True)
+    deposit_required = fields.Float(string='Security Deposit')  
     bedrooms = fields.Integer(string='Bedrooms', required=True)
     bathrooms = fields.Integer(string='Bathrooms', default=1)
     available = fields.Boolean(string='Available', default=True, index=True) 
@@ -148,4 +150,6 @@ class Property(models.Model):
             'sticky': False,
         }
     }
-                
+    def action_print_property_summary(self):
+        self.ensure_one()
+        return self.env.ref('real_estate.action_report_property_summary').report_action(self)
