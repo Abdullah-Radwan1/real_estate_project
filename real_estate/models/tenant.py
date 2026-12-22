@@ -61,7 +61,7 @@ class Tenant(models.Model):
             today.year - dob.year
             - ((today.month, today.day) < (dob.month, dob.day))
         )
-
+    
     def get_tenant_name(self):
         if not self.env.user.has_group('real_estate.group_property_manager'):
             raise AccessError("Only Property Managers can mark properties as available.")

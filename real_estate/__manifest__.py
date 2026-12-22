@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','crm','mail','website','portal','base_automation'],
+    'depends': ['base','crm','mail','website','portal','base_automation','account'],
 
     # always loaded
 
@@ -41,6 +41,8 @@ Long description of module's purpose
 'reports/templates/lease_template.xml',
 'reports/lease_report.xml',
 'reports/templates/tenant_template.xml',
+'reports/invoice_report_add_customer.xml',
+
         'views/views.xml',
         'views/templates.xml',
         'views/property.xml',
