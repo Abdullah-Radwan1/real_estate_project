@@ -5,6 +5,8 @@ class Property(models.Model):
     _name = 'real_estate.property'
     _description = 'Real Estate Property'
     occupied = fields.Boolean(string='Occupied', default=False, index=True)
+    created_by_api = fields.Boolean(string='created by api', default=False, index=True)
+
     name = fields.Char(string='Property Name', required=True, index=True)
     description = fields.Text(string='Description')
     image_1920 = fields.Image(string='Property Image', max_width=1920, max_height=1920)

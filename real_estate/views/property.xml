@@ -12,6 +12,7 @@
                 <field name="bedrooms" />
                 <field name="available" />
                 <field name="occupied" />
+
             </tree>
         </field>
     </record>
@@ -87,6 +88,8 @@
                             <field name="price" />
                             <field name="bedrooms" />
                             <field name="bathrooms" />
+                            <field name="created_by_api" />
+
                         </group>
                     </group>
 
@@ -108,6 +111,18 @@
                     </notebook>
                 </sheet>
             </form>
+        </field>
+    </record>
+    <record id="view_property_search" model="ir.ui.view">
+        <field name="name">real_estate.property.search</field>
+        <field name="model">real_estate.property</field>
+        <field name="arch" type="xml">
+            <search string="Search Properties">
+                <field name="name" />
+                <field name="created_by_api" />
+                <filter string="Created by API" name="filter_created_by_api"
+                    domain="[('created_by_api', '=', True)]" />
+            </search>
         </field>
     </record>
     <record id="ir_cron_property" model="ir.cron">

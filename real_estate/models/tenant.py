@@ -21,6 +21,7 @@ class Tenant(models.Model):
     mobile = fields.Char(string='Mobile Number', tracking=True)
     city = fields.Char(string='City')
     external_id = fields.Char(required=True)
+    created_by_api = fields.Boolean(string='created by api', default=False, index=True)
 
     date_joined = fields.Date(
         string='Date Joined',
