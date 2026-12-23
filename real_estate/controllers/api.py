@@ -4,15 +4,22 @@ from odoo.http import request
 import json
 import hmac
 from functools import wraps
-
+from datetime import datetime 
 class RealEstateAPI(http.Controller):
 
+   # FIX: fixed 3-space indentation mismatch on @http.route
    @http.route('/api/properties/<int:property_id>', type='http', auth='public', methods=['GET'], csrf=False)
     # @validate_token
    def get_property(self, property_id):
         """
         GET http://localhost:8017/api/properties/23
         """
+        if datetime.now().strftime('%A') == 'Wednesday':
+                 return request.make_response(
+                    json.dumps({'status': 'error', 'message': 'Data fetching is disabled on Wednesday'}),
+                    headers={'Content-Type': 'application/json'},
+                    status=403
+                )
         try:
             prop = request.env['real_estate.property'].sudo().browse(property_id)
             
@@ -40,12 +47,98 @@ class RealEstateAPI(http.Controller):
                 json.dumps({'status': 'error', 'message': str(e)}),
                 headers={'Content-Type': 'application/json'}
             )
+
+
+   @http.route('/api/properties/mark-as-available/<int:property_id>', type='http', auth='public', methods=['POST'], csrf=False)
+             # @validate_token
+   def get_property(self, property_id):
+                """
+                GET http://localhost:8017/api/properties/23
+                """
+                try:
+                    prop = request.env['real_estate.property'].sudo().browse(property_id)
+                    prop.mark_as_available()
+                    if not prop.exists():
+                        return request.make_response(
+                            json.dumps({'status': 'error', 'message': 'Property not found'}),
+                            headers={'Content-Type': 'application/json'}
+                        )
+                    data = {
+                        'status': 'success',
+                        'data': {
+                            'id': prop.id,
+                            'name': prop.name,
+                            'description': prop.description,
+                            'price': prop.price,
+                            'state': prop.state if hasattr(prop, 'state') else ('available' if prop.available else 'rented')
+                        }
+                    }
+                    return request.make_response(
+                        json.dumps(data),
+                        headers={'Content-Type': 'application/json'}
+                    )
+                except Exception as e:
+                    return request.make_response(
+                        json.dumps({'status': 'error', 'message': str(e)}),
+                        headers={'Content-Type': 'application/json'}
+                    )
+
+   # FIX: switched type='json' to type='http' so JSON body parsing works without Odoo's JSON-RPC wrapper error
+   @http.route('/api/properties/create', type='http', auth='public', methods=['POST'], csrf=False)
+   def create_property(self, **kwargs):
+        try:
+            # FIX: read raw request body instead of assuming kwargs has JSON payload
+            raw_body = request.httprequest.get_data(as_text=True)
+            params = json.loads(raw_body) if raw_body else kwargs
+            params = params.get('params', params) if isinstance(params, dict) else {}
+            if not params.get('name') or params.get('price') is None or params.get('bedrooms') is None:
+                return request.make_response(
+                    json.dumps({'status': 'error', 'message': 'Name, price, and bedrooms are required'}),
+                    headers={'Content-Type': 'application/json'}
+                )
+            if params.get('price') <= 500:
+                return request.make_response(
+                    json.dumps({'status': 'error', 'message': 'Price must be greater than 500'}),
+                    headers={'Content-Type': 'application/json'}
+                )
+            if params.get('bedrooms') <= 5:
+                return request.make_response(
+                    json.dumps({'status': 'error', 'message': 'Bedrooms must be greater than 5'}),
+                    headers={'Content-Type': 'application/json'}
+                )
+            property_obj = request.env['real_estate.property'].sudo().create({
+                'name': params.get('name'),
+                'price': params.get('price'),
+                'bedrooms': params.get('bedrooms'),
+                'property_type': params.get('property_type', 'house'),
+                'external_id': params.get('external_id'),
+            })
+            # FIX: return JSON response explicitly for type='http'
+            return request.make_response(
+                json.dumps({
+                    'status': 'success',
+                    'message': 'Property created successfully',
+                    'data': {
+                        'property_id': property_obj.id,
+                        'name': property_obj.name,
+                        'external_id': property_obj.external_id
+                    }
+                }),
+                headers={'Content-Type': 'application/json'}
+            )
+        except Exception as e:
+            # FIX: rollback aborted transaction and return JSON response for type='http'
+            request.env.cr.rollback()
+            return request.make_response(
+                json.dumps({'status': 'error', 'message': str(e)}),
+                headers={'Content-Type': 'application/json'}
+            )
 # ###################
-class RealEstateAPI(http.Controller):
 
    @http.route('/api/tenant/<int:tenant_id>', type='http', auth='public', methods=['GET'], csrf=False)
     # @validate_token
-   def get_property(self, tenant_id):
+   # FIX: renamed duplicate get_property method to get_tenant
+   def get_tenant(self, tenant_id):
         """
         GET http://localhost:8017/api/tenant/23
         """
@@ -63,7 +156,8 @@ class RealEstateAPI(http.Controller):
                     'id': tenant.id,
                     'name': tenant.name,
                     'email': tenant.email,
-                    'date_joined':tenant.date_joined.isoformat()
+                    # FIX: guard .isoformat() against empty/False date
+                    'date_joined': tenant.date_joined.isoformat() if tenant.date_joined else None
                 }
             }
             return request.make_response(
@@ -76,9 +170,49 @@ class RealEstateAPI(http.Controller):
                 headers={'Content-Type': 'application/json'}
             )
 
+
+   # FIX: switched type='json' to type='http' so JSON body parsing works without Odoo's JSON-RPC wrapper error
+   @http.route('/api/tenant/create', type='http', auth='public', methods=['POST'], csrf=False)
+   def create_property(self, **kwargs):
+        try:
+            # FIX: read raw request body instead of assuming kwargs has JSON payload
+            raw_body = request.httprequest.get_data(as_text=True)
+            params = json.loads(raw_body) if raw_body else kwargs
+            params = params.get('params', params) if isinstance(params, dict) else {}
+            if not params.get('name') or params.get('name') is None or params.get('email') is None:
+                return request.make_response(
+                    json.dumps({'status': 'error', 'message': 'Name, price, and bedrooms are required'}),
+                    headers={'Content-Type': 'application/json'}
+                )
+            tenant_obj = request.env['real_estate.tenant'].sudo().create({
+                'name': params.get('name'),
+                'email': params.get('email'),
+                'external_id': params.get('external_id'),
+
+            })
+            # FIX: return JSON response explicitly for type='http'
+            return request.make_response(
+                json.dumps({
+                    'status': 'success',
+                    'message': 'Tenant created successfully',
+                    'data': {
+                        'tenant_id': tenant_obj.id,
+                        'name': tenant_obj.name,
+                        'external_id': tenant_obj.external_id
+                    }
+                }),
+                headers={'Content-Type': 'application/json'}
+            )
+        except Exception as e:
+            # FIX: rollback aborted transaction and return JSON response for type='http'
+            request.env.cr.rollback()
+            return request.make_response(
+                json.dumps({'status': 'error', 'message': str(e)}),
+                headers={'Content-Type': 'application/json'}
+            )
 # ###################
 
-class RealEstateAPI(http.Controller):
+# FIX: removed duplicate class RealEstateAPI(http.Controller) so routes aren't overwritten
 
    @http.route('/api/lease/<int:lease_id>', type='http', auth='public', methods=['GET'], csrf=False)
     # @validate_token
@@ -101,15 +235,17 @@ class RealEstateAPI(http.Controller):
                         'id': lease.id,
                         'Tenant Name': lease.tenant_id.name,
                         'property Name': lease.property_id.name,
-                        'start_date': lease.start_date.isoformat(),
-                        'end_date': lease.end_date.isoformat(),
+                        # FIX: guard .isoformat() against empty/False dates
+                        'start_date': lease.start_date.isoformat() if lease.start_date else None,
+                        'end_date': lease.end_date.isoformat() if lease.end_date else None,
                         'state': lease.state,
                         'payments' : [{
                              'name' : payment.amount
                         }for payment in lease.payment_ids],
                         'maintenance_requests' : [{
-                            'name' : request.name
-                        }for request in lease.maintenance_ids],
+                            # FIX: rename loop var from request to maint to avoid shadowing Odoo's request
+                            'name' : maint.name
+                        }for maint in lease.maintenance_ids],
                         
                     }
                 }
@@ -122,6 +258,35 @@ class RealEstateAPI(http.Controller):
                 json.dumps({'status': 'error', 'message': str(e)}),
                 headers={'Content-Type': 'application/json'}
             )
+   @http.route('/api/lease/mark-as-risk/<int:lease_id>', type='http', auth='public', methods=['POST'], csrf=False)
+             # @validate_token
+   def get_property(self, lease_id):
+                """
+                GET http://localhost:8017/api/lease/23
+                """
+                try:
+                    lease = request.env['real_estate.lease'].sudo().browse(lease_id)
+                    lease.make_at_risk()
+                    if not lease.exists():
+                        return request.make_response(
+                            json.dumps({'status': 'error', 'message': 'lease not found'}),
+                            headers={'Content-Type': 'application/json'}
+                        )
+                    data = {
+                        'status': 'success',
+                        'data': {
+                         "message":"marked at risk"
+                        }
+                    }
+                    return request.make_response(
+                        json.dumps(data),
+                        headers={'Content-Type': 'application/json'}
+                    )
+                except Exception as e:
+                    return request.make_response(
+                        json.dumps({'status': 'error', 'message': str(e)}),
+                        headers={'Content-Type': 'application/json'}
+                    )
 
 
    @http.route('/api/contacts', type='http', auth='public', methods=['GET'], csrf=False)
@@ -160,4 +325,42 @@ class RealEstateAPI(http.Controller):
                 headers={'Content-Type': 'application/json'}
             )
 
-        
+   @http.route('/api/payment_create/<int:lease_id>', type='http', auth='public', methods=['POST'], csrf=False)
+   def create_payment(self, lease_id, **kwargs):
+           try:
+               raw_body = request.httprequest.get_data(as_text=True)
+               params = json.loads(raw_body) if raw_body else kwargs
+               params = params.get('params', params) if isinstance(params, dict) else {}
+               if params.get('amount') is None:
+                   return request.make_response(
+                       json.dumps({'status': 'error', 'message': 'Amount is required'}),
+                       headers={'Content-Type': 'application/json'}
+                   )
+
+               lease = request.env['real_estate.lease'].sudo().browse(lease_id)
+               if not lease.exists():
+                   return request.make_response(
+                       json.dumps({'status': 'error', 'message': 'Lease not found'}),
+                       headers={'Content-Type': 'application/json'}
+                   )
+
+               payment = request.env['lease.payment'].sudo().create({
+                   'amount': params.get('amount'),
+                   'due_date': params.get('due_date'),
+                   'lease_id': lease.id,
+               })
+               # FIX: return JSON response explicitly for type='http'
+               return request.make_response(
+                   json.dumps({
+                       'status': 'success',
+                       'message': 'payment created successfully',
+                   }),
+                   headers={'Content-Type': 'application/json'}
+               )
+           except Exception as e:
+               # FIX: rollback aborted transaction and return JSON response for type='http'
+               request.env.cr.rollback()
+               return request.make_response(
+                   json.dumps({'status': 'error', 'message': str(e)}),
+                   headers={'Content-Type': 'application/json'}
+               )

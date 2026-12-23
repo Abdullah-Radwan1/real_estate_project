@@ -9,7 +9,7 @@ class Property(models.Model):
     description = fields.Text(string='Description')
     image_1920 = fields.Image(string='Property Image', max_width=1920, max_height=1920)
     currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
-
+    external_id = fields.Char(required=True)
     price = fields.Float(string='Monthly Rent', required=True)
     deposit_required = fields.Float(string='Security Deposit')  
     bedrooms = fields.Integer(string='Bedrooms', required=True)
@@ -30,6 +30,10 @@ class Property(models.Model):
         ('villa', 'Villa'),
         ('commercial', 'Commercial'),
     ], string='Property Type', required=True)
+
+    _sql_constraints = [
+        ('external_id_unique', 'UNIQUE(external_id)', 'External ID must be unique.')
+    ]
 
     def is_available_for_period(self, start_date, end_date):
         self.ensure_one()
@@ -125,7 +129,7 @@ class Property(models.Model):
     @api.constrains('available_from')
     def _check_available_from(self):
         for record in self:
-                if record.available_from < fields.Date.today():
+                if record.available_from and record.available_from < fields.Date.today():
                     raise ValidationError("End date must be after start date")
     @api.constrains('price')
     def _check_price(self):

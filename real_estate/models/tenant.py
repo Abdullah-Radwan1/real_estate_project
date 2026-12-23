@@ -20,7 +20,8 @@ class Tenant(models.Model):
     phone = fields.Char(string='Phone Number')
     mobile = fields.Char(string='Mobile Number', tracking=True)
     city = fields.Char(string='City')
-    
+    external_id = fields.Char(required=True)
+
     date_joined = fields.Date(
         string='Date Joined',
         default=fields.Date.today,
